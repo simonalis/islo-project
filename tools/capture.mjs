@@ -1,0 +1,7 @@
+import {chromium} from '@playwright/test';
+const browser=await chromium.launch();
+const context=await browser.newContext({viewport:{width:1440,height:1050}}),page=await context.newPage();
+await page.goto('http://127.0.0.1:3000');await page.getByRole('button',{name:'Open owner dashboard'}).click();await page.getByRole('heading',{name:'Good coffee. Great regulars.'}).waitFor();
+const options={fullPage:true,animations:'disabled',style:'#toast{display:none!important}'};
+await page.screenshot({...options,path:'release/owner-desktop.png'});await page.setViewportSize({width:390,height:844});await page.screenshot({...options,path:'release/owner-mobile.png'});
+const customerContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),customer=await customerContext.newPage();await customer.goto('http://127.0.0.1:3000');await customer.getByRole('button',{name:'Open my loyalty cards'}).click();await customer.getByRole('heading',{name:'Your loyalty cards'}).waitFor();await customer.screenshot({...options,path:'release/customer-mobile.png'});await customer.getByRole('link',{name:/Coffee club/}).click();await customer.getByRole('heading',{name:'Coffee club',exact:true}).waitFor();await customer.screenshot({...options,path:'release/customer-card-mobile.png'});await customer.getByRole('button',{name:'Show my QR card'}).click();await customer.locator('.qr-image svg').waitFor();await customer.screenshot({...options,path:'release/customer-qr-mobile.png'});await browser.close();

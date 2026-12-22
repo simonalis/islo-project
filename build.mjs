@@ -1,0 +1,13 @@
+import {build} from 'esbuild';
+import {mkdir,readFile,writeFile,copyFile} from 'node:fs/promises';
+await mkdir('public',{recursive:true});await mkdir('release',{recursive:true});
+await build({entryPoints:['src/app.js'],bundle:true,format:'iife',target:'es2022',outfile:'public/app.js',minify:true,define:{__OFFLINE__:'false'}});
+await copyFile('src/index.html','public/index.html');await copyFile('src/style.css','public/style.css');
+const offline=await build({entryPoints:['src/app.js'],bundle:true,format:'iife',target:'es2022',write:false,minify:true,define:{__OFFLINE__:'true'}});
+let html=await readFile('src/index.html','utf8');html=html.replace(/<link rel="(?:icon|manifest)"[^>]+>/g,'').replace('<link rel="stylesheet" href="/style.css">','<style>'+await readFile('src/style.css','utf8')+'</style>').replace('<script src="/app.js" defer></script>','<script>'+offline.outputFiles[0].text.replaceAll('</script','<\\/script')+'</script>');
+await writeFile('release/perk-offline.html',html);
+const icon='<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192"><rect width="192" height="192" rx="44" fill="#244e3c"/><text x="96" y="137" text-anchor="middle" font-size="130" font-family="sans-serif" fill="#deebb5">✳</text></svg>';
+await writeFile('public/icon.svg',icon);
+await writeFile('public/manifest.webmanifest',JSON.stringify({name:'Perk · Local loyalty',short_name:'Perk',start_url:'/',scope:'/',display:'standalone',background_color:'#f7f7f1',theme_color:'#244e3c',description:'Your neighborhood loyalty cards. Hackathon demo.',icons:[{src:'/icon.svg',sizes:'any',type:'image/svg+xml',purpose:'any'}]}));
+await writeFile('public/sw.js',`self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));self.addEventListener('fetch',()=>{});`);
+console.log('Built hosted app and standalone offline backup.');

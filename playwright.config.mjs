@@ -1,0 +1,2 @@
+import {defineConfig} from '@playwright/test';
+export default defineConfig({testDir:'./test/browser',fullyParallel:false,workers:1,timeout:30000,expect:{timeout:8000},use:{baseURL:'http://127.0.0.1:3100',viewport:{width:1440,height:1050},trace:'retain-on-failure',screenshot:'only-on-failure'},webServer:{command:'PORT=3100 PERK_DB=data/browser-test.sqlite node server.mjs',url:'http://127.0.0.1:3100/api/health',reuseExistingServer:false,timeout:20000}});

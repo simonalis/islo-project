@@ -1,0 +1,1 @@
+{"name":"perk-hackathon-demo","version":"1.0.0","private":true,"type":"module","engines":{"node":">=22.13"},"scripts":{"build":"node build.mjs","start":"node server.mjs","test":"node --test test/*.test.mjs","test:browser":"playwright test"},"dependencies":{"express":"^5.3.0","jsqr":"^1.4.0","qrcode":"^1.5.4"},"devDependencies":{"@playwright/test":"^1.66.1","esbuild":"^0.28.2"}}
